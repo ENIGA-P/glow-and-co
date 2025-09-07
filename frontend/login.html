@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - Glow & Co. Products</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script> <!-- ✅ EmailJS SDK -->
+  <style>
+    .password-container span {
+      cursor: pointer;
+      margin-left: 10px;
+    }
+    .toggle-method {
+      margin-bottom: 15px;
+    }
+    .otp-field {
+      display: none;
+    }
+  </style>
+</head>
+<body class="login-body">
+  <div class="login-container">
+    <div class="login-left">
+      <h2>Login</h2>
+
+      <div class="toggle-method">
+        <label>
+          <input type="radio" name="loginMethod" value="password" checked onchange="switchLogin(this.value)"> Password Login
+        </label>
+        <label>
+          <input type="radio" name="loginMethod" value="otp" onchange="switchLogin(this.value)"> OTP Login
+        </label>
+      </div>
+
+      <form id="loginForm">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="Enter email" required />
+
+        <div id="passwordSection">
+          <label>Password</label>
+          <div class="password-container">
+            <input type="password" id="loginPassword" placeholder="Enter password" />
+            <span onclick="togglePassword()">👁️</span>
+          </div>
+        </div>
+
+        <div id="otpSection" class="otp-field">
+          <button type="button" id="sendOtpBtn" onclick="sendOtp()">Send OTP</button>
+          <input type="text" id="otpInput" placeholder="Enter OTP" maxlength="6" />
+          <button type="button" id="verifyOtpBtn" onclick="verifyOtp()" disabled>Verify OTP</button>
+          <div id="otp-timer"></div>
+          <button type="button" id="resendOtpBtn" onclick="sendOtp()" style="display:none;">Resend OTP</button>
+          <div id="otp-message"></div>
+        </div>
+
+        <button type="submit">Login</button>
+        <p class="signup-link">Don't have an account? <a href="signup.html">Sign Up</a></p>
+      </form>
+      <div style="text-align:center; margin-top:20px;">
+        <button id="adminLoginBtn" style="background:#222;color:#fff;padding:10px 24px;border-radius:6px;border:none;cursor:pointer;">Login as Admin</button>
+      </div>
+    </div>
+
+    <div class="login-right">
+      <div class="branding">
+        <h1>Glow & Co.</h1>
+        <p>Products</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ✅ Initialize EmailJS
+    (function() {
+      emailjs.init("WeFNwFAEyNYMXhReY"); // Your Public Key
+    })();
+
+    let generatedOtp = "";
+    let otpTimer = null;
+    let otpExpiresAt = null;
+
+    function togglePassword() {
+      const pass = document.getElementById("loginPassword");
+      pass.type = pass.type === "password" ? "text" : "password";
+    }
+
+    function switchLogin(method) {
+      document.getElementById("passwordSection").style.display = method === "password" ? "block" : "none";
+      document.getElementById("otpSection").style.display = method === "otp" ? "block" : "none";
+    }
+
+    function setOtpUIState(state) {
+      const sendBtn = document.getElementById('sendOtpBtn');
+      const verifyBtn = document.getElementById('verifyOtpBtn');
+      const resendBtn = document.getElementById('resendOtpBtn');
+      if (state === 'sending') {
+        sendBtn.disabled = true;
+        verifyBtn.disabled = true;
+        resendBtn.style.display = 'none';
+      } else if (state === 'sent') {
+        sendBtn.disabled = true;
+        verifyBtn.disabled = false;
+        resendBtn.style.display = 'none';
+      } else if (state === 'expired') {
+        sendBtn.disabled = true;
+        verifyBtn.disabled = true;
+        resendBtn.style.display = 'inline-block';
+      } else {
+        sendBtn.disabled = false;
+        verifyBtn.disabled = true;
+        resendBtn.style.display = 'none';
+      }
+    }
+
+    function showOtpMessage(msg, isError) {
+      const el = document.getElementById('otp-message');
+      el.innerText = msg;
+      el.style.color = isError ? 'red' : 'green';
+    }
+
+    function startOtpTimer(seconds) {
+      clearInterval(otpTimer);
+      otpExpiresAt = Date.now() + seconds * 1000;
+      updateOtpTimer();
+      otpTimer = setInterval(updateOtpTimer, 1000);
+    }
+
+    function updateOtpTimer() {
+      const now = Date.now();
+      const diff = Math.max(0, Math.floor((otpExpiresAt - now) / 1000));
+      const min = String(Math.floor(diff / 60)).padStart(2, '0');
+      const sec = String(diff % 60).padStart(2, '0');
+      document.getElementById('otp-timer').innerText = diff > 0 ? `OTP expires in: ${min}:${sec}` : 'OTP expired.';
+      if (diff <= 0) {
+        clearInterval(otpTimer);
+        setOtpUIState('expired');
+        showOtpMessage('OTP expired. Please resend.', true);
+      }
+    }
+
+    function sendOtp() {
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) {
+        showOtpMessage('Enter email first!', true);
+        return;
+      }
+      setOtpUIState('sending');
+      showOtpMessage('Sending OTP...', false);
+  fetch('http://localhost:3001/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          showOtpMessage('OTP sent to your email.', false);
+          startOtpTimer(5 * 60);
+          setOtpUIState('sent');
+        } else {
+          showOtpMessage('Failed to send OTP.', true);
+          setOtpUIState('default');
+        }
+      })
+      .catch(() => {
+        showOtpMessage('Server error. Try again.', true);
+        setOtpUIState('default');
+      });
+    }
+
+    function verifyOtp() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const otp = document.getElementById('otpInput').value.trim();
+      if (!otp) {
+        showOtpMessage('Enter the OTP.', true);
+        return;
+      }
+      showOtpMessage('Verifying OTP...', false);
+  fetch('http://localhost:3001/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          showOtpMessage('OTP verified! Login successful.', false);
+          setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+        } else {
+          showOtpMessage(data.message || 'Invalid OTP.', true);
+        }
+      })
+      .catch(() => {
+        showOtpMessage('Server error. Try again.', true);
+      });
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const method = document.querySelector('input[name="loginMethod"]:checked').value;
+      const email = document.getElementById("loginEmail").value.trim();
+      if (method === "password") {
+        const password = document.getElementById("loginPassword").value.trim();
+        fetch("http://localhost:5000/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        })
+        .then(res => {
+          if (res.status === 200) {
+            alert("Login successful!");
+            window.location.href = "index.html";
+          } else if (res.status === 401) {
+            alert("Invalid email or password.");
+          } else {
+            alert("Login failed. Try again.");
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Server error. Try again.");
+        });
+      }
+      // OTP login handled by verifyOtp button, not form submit
+    });
+
+    // Admin login button logic
+    document.getElementById('adminLoginBtn').onclick = function() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      if (email === 'enigapalanisamy16@gmail.com' && password === '10355') {
+        window.location.href = 'admin.html';
+      } else {
+        alert('Only the specific admin email and password can access the admin panel.');
+      }
+    };
+  </script>
+</body>
+</html>

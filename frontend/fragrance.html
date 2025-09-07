@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fragrance - Glow & Co.</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Roboto&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      background: #fff8e1;
+    }
+    .fragrance-list {
+      padding: 20px 20px 0 20px;
+      text-align: center;
+    }
+    .fragrance-container {
+      display: flex;
+      gap: 30px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 0;
+    }
+    .fragrance-card {
+      background-color: gold;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      width: 250px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      text-align: center;
+    }
+    .fragrance-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    .fragrance-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    .fragrance-card h3 {
+      margin: 15px 0 5px;
+      font-size: 20px;
+    }
+    .fragrance-card p {
+      font-size: 18px;
+      color: #000000;
+      margin-bottom: 10px;
+    }
+    .fragrance-card button {
+      background-color: #000;
+      color: gold;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      margin: 0 5px 10px 5px;
+    }
+    .fragrance-card button:hover {
+      background-color: #928d8d;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Action Bar -->
+  <div class="top-bar">
+    <p>Glow & Co. ✨ Radiate Naturally</p>
+  </div>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="logo">
+      <img src="images/logo.png" alt="Glow & Co." class="logo-img" />
+    </div>
+    <nav class="nav-links">
+      <ul>
+        <li><a href="fragrance.html">FRAGRANCE</a></li>
+        <li><a href="gifting.html">GIFTING</a></li>
+        <li><a href="skincare.html">SKINCARE</a></li>
+        <li><a href="login.html">LOGIN</a></li>
+        <li><a href="about.html">ABOUT US</a></li>
+        <li><a href="index.html">HOME</a></li>
+      </ul>
+    </nav>
+    <div class="nav-icons">
+      <i class="fas fa-magnifying-glass"></i>
+      <i class="fas fa-user"></i>
+      <i class="far fa-heart wishlist-icon" onclick="window.location.href='wishlist.html'"></i>
+      <div class="cart-icon" onclick="window.location.href='cart.html'">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="cart-count" id="cart-count">0</span>
+      </div>
+    </div>
+    <div class="search-box" id="search-box" style="display:none;"></div>
+  </header>
+  <section class="fragrance-list">
+    <h2 style="margin-top: 0;">Our Fragrance Collection</h2>
+    <div class="fragrance-container">
+      <div class="fragrance-card">
+  <img src="images/san.jpg" alt="Sandalwood Classic">
+        <h3>Sandalwood Classic</h3>
+        <p>₹799</p>
+        <div style="font-size:15px; margin-bottom:10px;">Warm, woody, and timeless. A classic scent for every occasion.</div>
+  <button onclick="addToCart('Sandalwood Classic', 799, 'images/san.jpg')">Add to Cart</button>
+  <button onclick="addToWishlist('Sandalwood Classic', 799, 'images/san.jpg')">❤</button>
+  <button onclick="viewDetails('Sandalwood Classic', 'images/san.jpg', 799, 'Warm, woody, and timeless. A classic scent for every occasion.')">View Details</button>
+      </div>
+      <div class="fragrance-card">
+  <img src="images/bg3.jpg" alt="Blossom Garden">
+        <h3>Blossom Garden</h3>
+        <p>₹899</p>
+        <div style="font-size:15px; margin-bottom:10px;">A floral bouquet with hints of jasmine and rose. Fresh and uplifting.</div>
+  <button onclick="addToCart('Blossom Garden', 899, 'images/bg3.jpg')">Add to Cart</button>
+  <button onclick="addToWishlist('Blossom Garden', 899, 'images/bg3.jpg')">❤</button>
+  <button onclick="viewDetails('Blossom Garden', 'images/bg3.jpg', 899, 'A floral bouquet with hints of jasmine and rose. Fresh and uplifting.')">View Details</button>
+      </div>
+      <div class="fragrance-card">
+  <img src="images/cs.jpeg" alt="Citrus Splash">
+        <h3>Citrus Splash</h3>
+        <p>₹749</p>
+        <div style="font-size:15px; margin-bottom:10px;">Zesty lemon and orange notes for a refreshing, energetic feel.</div>
+  <button onclick="addToCart('Citrus Splash', 749, 'images/cs.jpeg')">Add to Cart</button>
+  <button onclick="addToWishlist('Citrus Splash', 749, 'images/cs.jpeg')">❤</button>
+  <button onclick="viewDetails('Citrus Splash', 'images/cs.jpeg', 749, 'Zesty lemon and orange notes for a refreshing, energetic feel.')">View Details</button>
+      </div>
+  <div class="fragrance-card">
+  <img src="images/download1.jpeg" alt="Ocean Breeze">
+    <h3>Ocean Breeze</h3>
+    <p>₹999</p>
+    <div style="font-size:15px; margin-bottom:10px;">A fresh aquatic scent with hints of sea salt and driftwood.</div>
+  <button onclick="addToCart('Ocean Breeze', 999, 'images/download1.jpeg')">Add to Cart</button>
+  <button onclick="addToWishlist('Ocean Breeze', 999, 'images/download1.jpeg')">❤</button>
+  <button onclick="viewDetails('Ocean Breeze', 'images/download1.jpeg', 999, 'A fresh aquatic scent with hints of sea salt and driftwood.')">View Details</button>
+  </div>
+  <div class="fragrance-card">
+  <img src="images/amber.jpeg" alt="Amber Nights">
+    <h3>Amber Nights</h3>
+    <p>₹1099</p>
+    <div style="font-size:15px; margin-bottom:10px;">Deep amber, vanilla, and musk for a sensual, evening fragrance.</div>
+  <button onclick="addToCart('Amber Nights', 1099, 'images/amber.jpeg')">Add to Cart</button>
+  <button onclick="addToWishlist('Amber Nights', 1099, 'images/amber.jpeg')">❤</button>
+  <button onclick="viewDetails('Amber Nights', 'images/amber.jpeg', 1099, 'Deep amber, vanilla, and musk for a sensual, evening fragrance.')">View Details</button>
+  </div>
+  <div class="fragrance-card">
+  <img src="images/serum1.jpg" alt="Rose Elixir">
+    <h3>Rose Elixir</h3>
+    <p>₹849</p>
+    <div style="font-size:15px; margin-bottom:10px;">Romantic rose petals blended with a touch of sweet berries.</div>
+  <button onclick="addToCart('Rose Elixir', 849, 'images/serum1.jpg')">Add to Cart</button>
+  <button onclick="addToWishlist('Rose Elixir', 849, 'images/serum1.jpg')">❤</button>
+  <button onclick="viewDetails('Rose Elixir', 'images/serum1.jpg', 849, 'Romantic rose petals blended with a touch of sweet berries.')">View Details</button>
+  </div>
+  <div class="fragrance-card">
+  <img src="images/ns.jpg" alt="Spiced Oud">
+    <h3>Spiced Oud</h3>
+    <p>₹1199</p>
+    <div style="font-size:15px; margin-bottom:10px;">Exotic oud wood with a spicy twist for a bold signature.</div>
+  <button onclick="addToCart('Spiced Oud', 1199, 'images/ns.jpg')">Add to Cart</button>
+  <button onclick="addToWishlist('Spiced Oud', 1199, 'images/ns.jpg')">❤</button>
+  <button onclick="viewDetails('Spiced Oud', 'images/ns.jpg', 1199, 'Exotic oud wood with a spicy twist for a bold signature.')">View Details</button>
+  </div>
+    </div>
+  </section>
+  <footer>
+    <p>&copy; 2025 Glow & Co. All Rights Reserved.</p>
+  </footer>
+  <script>
+    function addToCart(name, price, image) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existing = cart.find(item => item.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name, price, qty: 1, image });
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(name + " added to cart!");
+      updateCartCount();
+    }
+    function addToWishlist(name, price, image) {
+      let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+      const exists = wishlist.find(item => item.name === name);
+      if (!exists) {
+        wishlist.push({ name, price, image });
+        localStorage.setItem("wishlist", JSON.stringify(wishlist));
+        alert(name + " added to wishlist!");
+      } else {
+        alert(name + " is already in wishlist.");
+      }
+    }
+    function viewDetails(name, image, price, description) {
+      const product = { name, image, price, description };
+      localStorage.setItem('selectedProduct', JSON.stringify(product));
+      window.location.href = 'product.html';
+    }
+    function updateCartCount() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const total = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("cart-count").textContent = total;
+    }
+    window.onload = function() {
+      updateCartCount();
+    }
+  </script>
+</body>
+</html> 

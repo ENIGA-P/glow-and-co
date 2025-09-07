@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Wishlist | Glow & Co.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Roboto&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      padding: 40px 20px;
+      background-color: #fffef9;
+    }
+
+    h1 {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+    }
+
+    .wishlist-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      justify-content: center;
+    }
+
+    .wishlist-card {
+      background-color: gold;
+      border-radius: 15px;
+      width: 250px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .wishlist-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .wishlist-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .wishlist-card h3 {
+      margin: 15px 0 10px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .wishlist-card p {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .wishlist-card button {
+      background-color: black;
+      color: gold;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .wishlist-card button:hover {
+      background-color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>My Wishlist</h1>
+  <div class="wishlist-container" id="wishlist-container"></div>
+
+  <script>
+    let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const container = document.getElementById("wishlist-container");
+
+    function renderWishlist() {
+      container.innerHTML = "";
+      if (wishlist.length === 0) {
+        container.innerHTML = "<p>Your wishlist is empty.</p>";
+        return;
+      }
+
+      wishlist.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "wishlist-card";
+
+        const imageSrc = item.image && item.image !== "undefined"
+          ? item.image
+          : "https://via.placeholder.com/250x300?text=No+Image";
+
+        card.innerHTML = `
+          <img src="images/${imageSrc}" alt="${item.name}">
+          <h3>${item.name}</h3>
+          <p>₹${item.price}</p>
+          <button onclick="addToCart(${index})">Add to Cart</button>
+          <button onclick="removeFromWishlist(${index})">Remove</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addToCart(index) {
+      const item = wishlist[index];
+      if (!item) return;
+
+      const existing = cart.find(i => i.name === item.name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name: item.name, price: item.price, qty: 1, image: item.image });
+      }
+
+      // Save to localStorage and update
+      localStorage.setItem("cart", JSON.stringify(cart));
+
+      // Remove from wishlist
+      wishlist.splice(index, 1);
+      localStorage.setItem("wishlist", JSON.stringify(wishlist));
+      renderWishlist();
+
+      alert(`${item.name} added to cart and removed from wishlist.`);
+    }
+
+    function removeFromWishlist(index) {
+      wishlist.splice(index, 1);
+      localStorage.setItem("wishlist", JSON.stringify(wishlist));
+      renderWishlist();
+    }
+
+    window.onload = renderWishlist;
+  </script>
+</body>
+</html>

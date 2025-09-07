@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Glow & Co. | Skin Perfection</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Roboto&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .search-box {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 80px;
+      background: #fff;
+      padding: 5px;
+      border: 1px solid #ccc;
+      z-index: 10;
+    }
+    .cart-icon {
+      position: relative;
+      cursor: pointer;
+    }
+    .cart-count {
+      position: absolute;
+      top: -5px;
+      right: -10px;
+      background: red;
+      color: white;
+      border-radius: 50%;
+      font-size: 10px;
+      padding: 2px 6px;
+    }
+    .wishlist-icon {
+      cursor: pointer;
+    }
+    .wishlist-btn {
+      background: transparent;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      color: red;
+      margin-left: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Action Bar -->
+  <div class="top-bar">
+    <p>Glow & Co. ✨ Radiate Naturally</p>
+  </div>
+
+  <!-- Header -->
+  <header class="navbar">
+    <div class="logo">
+  <img src="images/logo.png" alt="Glow & Co." class="logo-img" />
+    </div>
+    <nav class="nav-links">
+      <ul>
+        <li><a href="fragrance.html">FRAGRANCE</a></li>
+        <li><a href="gifting.html">GIFTING</a></li>
+        <li><a href="skincare.html">SKINCARE</a></li>
+        <li><a href="login.html">LOGIN</a></li>
+        <li><a href="about.html">ABOUT US</a></li>
+        <li style="margin-left: 30px;">
+          <select id="navCategoryFilter" onchange="filterByCategoryNav()" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #ccc;">
+            <option value="all">All Categories</option>
+            <option value="sunscreen">Sunscreen</option>
+            <option value="wash">Face Wash</option>
+            <option value="serum">Serum</option>
+            <option value="moisturizer">Moisturizer</option>
+            <option value="fragrance">Fragrance</option>
+            <option value="gifting">Gifting</option>
+          </select>
+        </li>
+        <li style="margin-left: 10px;">
+          <input type="text" id="searchInput" placeholder="Search products..." style="padding: 5px 10px; border-radius: 6px; border: 1px solid #ccc;" autocomplete="off" />
+          <div id="suggestions" style="position:relative;"></div>
+        </li>
+      </ul>
+    </nav>
+    <div class="nav-icons">
+      <i class="fas fa-magnifying-glass" onclick="toggleSearch()"></i>
+      <span style="position:relative;">
+        <i class="fas fa-user" id="accountIcon" style="cursor:pointer;"></i>
+        <div id="accountDetails" style="display:none;position:absolute;top:38px;right:0;background:#fff;border:1px solid #ffd600;padding:18px 24px 18px 24px;border-radius:16px;box-shadow:0 4px 24px #ffd60055;z-index:1000;min-width:240px;text-align:left;border-top:6px solid #ffd600;">
+          <div style="font-weight:bold;font-size:18px;margin-bottom:8px;">Account Details</div>
+          <div id="accountUser" style="margin-bottom:8px;"></div>
+          <div id="accountPurchases"></div>
+        </div>
+      </span>
+      <i class="far fa-heart wishlist-icon" onclick="goToWishlist()"></i>
+      <div class="cart-icon" onclick="goToCart()">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="cart-count" id="cart-count">0</span>
+      </div>
+    </div>
+    <div class="search-box" id="search-box">
+  </div>
+  </header>
+
+  <!-- Hero Slider -->
+  <section class="hero-slider">
+  <div class="slide active" style="background-image: url('images/sun.jpg')">
+      <div class="slide-text">
+        <p class="tagline">SPF 50+</p>
+        <h1>EVERYDAY GLOW SUNSCREEN</h1>
+        <p class="subtext">Light on skin, heavy on protection</p>
+      </div>
+    </div>
+
+  <div class="slide" style="background-image: url('images/fc.jpg')">
+      <div class="slide-text">
+        <p class="tagline">FOR MEN</p>
+        <h1>FACE & BEARD WASH</h1>
+        <p class="subtext">For clear skin & a manageable beard</p>
+      </div>
+    </div>
+
+  <div class="slide" style="background-image: url('images/serum1.jpg')">
+      <div class="slide-text">
+        <p class="tagline">HYDRATION ESSENTIAL</p>
+        <h1>GLOW & CO. SERUM</h1>
+        <p class="subtext">Replenish, revive and glow naturally</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Listing Section -->
+  <section class="product-list">
+    <h2>Shop by Category</h2>
+    <div style="text-align:center; margin-bottom: 20px;">
+      <label for="categoryFilter">Filter by Category: </label>
+      <select id="categoryFilter" onchange="filterByCategory()" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #ccc;">
+        <option value="all">All</option>
+        <option value="sunscreen">Sunscreen</option>
+        <option value="wash">Face Wash</option>
+        <option value="serum">Serum</option>
+        <option value="moisturizer">Moisturizer</option>
+        <option value="fragrance">Fragrance</option>
+        <option value="gifting">Gifting</option>
+      </select>
+    </div>
+
+    <div class="product-container">
+  <!-- Product cards will be rendered here by JS -->
+
+    </div>
+  </section>
+
+  <script>
+    // Render products from localStorage (admin) and static
+    function renderProductCards() {
+      const container = document.querySelector('.product-container');
+      container.innerHTML = '';
+      // Default products (static)
+      const defaultProducts = [
+        { name: 'Everyday Glow Sunscreen', price: 499, category: 'sunscreen', image: 'images/sun.jpg', desc: 'Light on skin, heavy on protection. SPF 50+ for everyday use.' },
+        { name: 'Face & Beard Wash', price: 349, category: 'wash', image: 'images/fc.jpg', desc: 'For clear skin & a manageable beard. Specially formulated for men.' },
+        { name: 'Glow & Co. Serum', price: 599, category: 'serum', image: 'images/serum1.jpg', desc: 'Replenish, revive and glow naturally. Hydration essential.' },
+        { name: 'Hydrating Moisturizer', price: 399, category: 'moisturizer', image: 'images/moist.jpg', desc: 'Deep hydration for soft, supple skin.' },
+        { name: 'Charcoal Face Wash', price: 299, category: 'wash', image: 'images/cf.jpg', desc: 'Detoxifies and cleanses deeply with activated charcoal.' },
+        { name: 'Night Repair Serum', price: 649, category: 'serum', image: 'images/ns.jpg', desc: 'Repairs and rejuvenates your skin overnight.' },
+        { name: 'Matte Finish Sunscreen', price: 529, category: 'sunscreen', image: 'images/msc.jpg', desc: 'Matte finish, non-greasy, broad spectrum protection.' }
+      ];
+      // Admin products
+      const adminProducts = JSON.parse(localStorage.getItem('adminProducts') || '[]');
+      const allProducts = [...defaultProducts, ...adminProducts];
+      // Filter by category
+      const selectedCategory = document.getElementById('categoryFilter').value;
+      allProducts.filter(prod => selectedCategory === 'all' || prod.category === selectedCategory)
+        .forEach(prod => {
+          const div = document.createElement('div');
+          div.className = 'product-card';
+          div.setAttribute('data-category', prod.category);
+          div.innerHTML = `
+            <img src="${prod.image}" alt="${prod.name}">
+            <h3>${prod.name}</h3>
+            <p>₹${prod.price}</p>
+            <div style='font-size:15px;margin-bottom:10px;'>${prod.desc || ''}</div>
+            <button onclick="addToCart('${prod.name}', ${prod.price}, '${prod.image}')">Add to Cart</button>
+            <button class='wishlist-btn' onclick="addToWishlist('${prod.name}', ${prod.price}, '${prod.image}')">❤</button>
+            <button onclick="viewDetails('${prod.name}', '${prod.image}', ${prod.price}, '${prod.desc || ''}')">View Details</button>
+          `;
+          container.appendChild(div);
+        });
+    }
+    // Re-render on filter change
+    document.getElementById('categoryFilter').addEventListener('change', renderProductCards);
+    // Initial render
+    renderProductCards();
+    // Account details popup logic
+    const accountIcon = document.getElementById('accountIcon');
+    const accountDetails = document.getElementById('accountDetails');
+    accountIcon.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (accountDetails.style.display === 'block') {
+        accountDetails.style.display = 'none';
+      } else {
+        // Get user info from localStorage (simulate login)
+        const user = JSON.parse(localStorage.getItem('user'));
+        document.getElementById('accountUser').textContent = user ? `Logged in as: ${user.username}` : 'Not logged in';
+        // Get purchase count from localStorage
+        const purchases = JSON.parse(localStorage.getItem('purchases')) || [];
+        document.getElementById('accountPurchases').textContent = `Products purchased: ${purchases.length}`;
+        accountDetails.style.display = 'block';
+      }
+    });
+    document.addEventListener('click', function(e) {
+      if (accountDetails && accountDetails.style.display === 'block') {
+        accountDetails.style.display = 'none';
+      }
+    });
+    const slides = document.querySelectorAll(".slide");
+    let current = 0;
+
+    function showNextSlide() {
+      slides[current].classList.remove("active");
+      current = (current + 1) % slides.length;
+      slides[current].classList.add("active");
+    }
+
+    setInterval(showNextSlide, 5000);
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+    function addToCart(productName, price, image) {
+      const existing = cart.find(item => item.name === productName);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name: productName, price: price, qty: 1, image });
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(productName + " added to cart!");
+      updateCartCount();
+    }
+      function addToCart(productName, price, image) {
+        const existing = cart.find(item => item.name === productName);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.push({ name: productName, price: price, qty: 1, image });
+        }
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updateCartCount();
+      }
+    function filterByCategory() {
+  const selectedCategory = document.getElementById("categoryFilter").value;
+  document.querySelectorAll(".product-card").forEach(card => {
+    const category = card.getAttribute("data-category");
+    card.style.display = selectedCategory === "all" || category === selectedCategory ? "block" : "none";
+  });
+}
+
+function filterByCategoryNav() {
+  const selectedCategory = document.getElementById("navCategoryFilter").value;
+  document.getElementById("categoryFilter").value = selectedCategory;
+  filterByCategory();
+}
+function filterByNameNav() {
+  const keyword = document.getElementById("navFilterInput").value.toLowerCase();
+  document.querySelectorAll(".product-card").forEach(card => {
+    const name = card.querySelector("h3").textContent.toLowerCase();
+    card.style.display = name.includes(keyword) ? "block" : "none";
+  });
+}
+
+
+    function addToWishlist(name, price, image) {
+      const exists = wishlist.find(item => item.name === name);
+      if (!exists) {
+        wishlist.push({ name, price, image });
+        localStorage.setItem("wishlist", JSON.stringify(wishlist));
+        alert(name + " added to wishlist!");
+      } else {
+        alert(name + " is already in wishlist.");
+      }
+    }
+
+    function toggleSearch() {
+  const box = document.getElementById("search-box");
+  box.innerHTML = `<form onsubmit="event.preventDefault(); searchRedirect();">
+ <input type="text" id="searchInput" placeholder="Search products...">
+ </form>`;
+  box.style.display = 'block';
+}
+
+function searchRedirect() {
+  const keyword = document.getElementById("searchInput").value;
+  if (keyword.trim() !== "") {
+    window.location.href = `search.html?q=${encodeURIComponent(keyword)}`;
+  }
+}
+
+
+    function goToCart() {
+      window.location.href = 'cart.html';
+    }
+
+    function goToWishlist() {
+      window.location.href = 'wishlist.html';
+    }
+
+    function updateCartCount() {
+      const total = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("cart-count").textContent = total;
+    }
+
+    function viewDetails(name, image, price, description) {
+      const product = { name, image, price, description };
+      localStorage.setItem('selectedProduct', JSON.stringify(product));
+      window.location.href = 'product.html';
+    }
+
+    window.onload = () => {
+      updateCartCount();
+      const searchInput = document.getElementById("searchInput");
+      const suggestionsBox = document.getElementById("suggestions");
+      // Product names for suggestions
+      const productNames = [
+        'Everyday Glow Sunscreen',
+        'Face & Beard Wash',
+        'Glow & Co. Serum',
+        'Hydrating Moisturizer',
+        'Charcoal Face Wash',
+        'Night Repair Serum',
+        'Matte Finish Sunscreen',
+      ];
+      if (searchInput) {
+        searchInput.addEventListener("input", function (e) {
+          const keyword = this.value.toLowerCase();
+          // Suggestions
+          if (keyword.length > 0) {
+            const filtered = productNames.filter(name => name.toLowerCase().includes(keyword));
+            if (filtered.length > 0) {
+              suggestionsBox.innerHTML = '<ul style="position:absolute;top:35px;left:0;width:100%;background:#fff;border:1px solid #ccc;z-index:1000;list-style:none;padding:0;margin:0;">' +
+                filtered.map(name => `<li style='padding:6px;cursor:pointer;' onclick=\"document.getElementById('searchInput').value='${name}';document.getElementById('suggestions').innerHTML='';searchRedirect();\">${name}</li>`).join('') + '</ul>';
+            } else {
+              suggestionsBox.innerHTML = '';
+            }
+          } else {
+            suggestionsBox.innerHTML = '';
+          }
+        });
+        searchInput.addEventListener("keydown", function(e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            searchRedirect();
+          }
+        });
+      }
+    }
+    function searchRedirect() {
+      const keyword = document.getElementById("searchInput").value;
+      if (keyword.trim() !== "") {
+        window.location.href = `search.html?q=${encodeURIComponent(keyword)}`;
+      }
+    }
+  </script>
+
+</body>
+</html>

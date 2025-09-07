@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search Results | Glow & Co.</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Roboto&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .search-results-container {
+      padding: 40px 20px;
+    }
+    .product-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .product-card {
+      border: 1px solid #ccc;
+      padding: 15px;
+      text-align: center;
+      max-width: 200px;
+      flex: 1 1 30%;
+    }
+    .product-card img {
+      width: 100%;
+      height: auto;
+    }
+    #searchQuery {
+      margin: 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <p>Glow & Co. ✨ Radiate Naturally</p>
+  </div>
+
+  <header class="navbar">
+    <div class="logo">
+      <img src="logo.png" alt="Glow & Co." class="logo-img" />
+    </div>
+    <div class="nav-icons">
+      <i class="fas fa-arrow-left" onclick="goBack()"></i>
+    </div>
+  </header>
+
+  <div id="searchQuery">Showing results for: <span id="keyword"></span></div>
+
+  <section class="search-results-container">
+    <div class="product-container" id="results">
+      <!-- Filtered products will appear here -->
+    </div>
+  </section>
+
+  <script>
+    // Static products
+    const staticProducts = [
+      { name: 'Sandalwood Classic', price: 799, image: 'images/san.jpg' },
+      { name: 'Blossom Garden', price: 899, image: 'images/bg3.jpg' },
+      { name: 'Citrus Splash', price: 749, image: 'images/cs.jpeg' },
+      { name: 'Ocean Breeze', price: 999, image: 'images/download1.jpeg' },
+      { name: 'Amber Nights', price: 1099, image: 'images/amber.jpeg' },
+      { name: 'Rose Elixir', price: 849, image: 'images/serum1.jpg' },
+      { name: 'Spiced Oud', price: 1199, image: 'images/ns.jpg' },
+      { name: 'Glow & Co. Gift Set', price: 1499, image: 'images/serum.jpg' },
+      { name: 'Festive Fragrance Box', price: 1199, image: 'images/fc.jpg' },
+      { name: 'Luxury Skincare Hamper', price: 1799, image: 'images/serum1.jpg' },
+      { name: 'Personalized Candle Set', price: 899, image: 'images/sc.jpg' },
+      { name: 'Wellness Essentials Kit', price: 1299, image: 'images/bg3.jpg' },
+      { name: 'Everyday Glow Sunscreen', price: 499, image: 'images/sun.jpg' },
+      { name: 'Face & Beard Wash', price: 349, image: 'images/fc.jpg' },
+      { name: 'Glow & Co. Serum', price: 599, image: 'images/serum1.jpg' }
+    ];
+    // Admin products from localStorage
+    const adminProducts = JSON.parse(localStorage.getItem('adminProducts') || '[]');
+    const allProducts = [...staticProducts, ...adminProducts];
+
+    const params = new URLSearchParams(window.location.search);
+    const keyword = params.get('q')?.toLowerCase() || "";
+    document.getElementById("keyword").textContent = keyword;
+
+    const filtered = allProducts.filter(p => p.name.toLowerCase().includes(keyword));
+
+    const container = document.getElementById("results");
+    if (filtered.length === 0) {
+      container.innerHTML = '<p>No products found.</p>';
+    } else {
+      filtered.forEach(product => {
+        const div = document.createElement('div');
+        div.className = 'product-card';
+        div.style.cursor = 'pointer';
+        div.onclick = function() {
+          localStorage.setItem('selectedProduct', JSON.stringify(product));
+          window.location.href = 'product.html';
+        };
+        div.innerHTML = `
+          <img src="${product.image}" alt="${product.name}" />
+          <h3>${product.name}</h3>
+          <p>₹${product.price}</p>
+          <button onclick="event.stopPropagation();addToCart('${product.name}', ${product.price}, '${product.image}')">Add to Cart</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+
+    function addToCart(name, price, image) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const item = cart.find(x => x.name === name);
+      if (item) item.qty += 1;
+      else cart.push({ name, price, qty: 1, image });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(name + " added to cart!");
+    }
+  </script>
+
+</body>
+</html>

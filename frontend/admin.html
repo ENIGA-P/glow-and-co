@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Panel - Glow & Co.</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Roboto&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { background: #fff8e1; }
+    .admin-dashboard { display: flex; min-height: 100vh; }
+    .admin-sidebar {
+      width: 220px;
+      background: #111;
+      border-right: 1px solid #222;
+      padding: 30px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .admin-sidebar button {
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 14px 30px;
+      font-size: 17px;
+      color: #eee;
+      cursor: pointer;
+      border-radius: 0 20px 20px 0;
+      transition: background 0.2s, color 0.2s;
+    }
+    .admin-sidebar button.active, .admin-sidebar button:hover {
+      background: #ffd600;
+      color: #111;
+      font-weight: bold;
+    }
+    .admin-sidebar i { color: #ffd600; margin-right: 10px; }
+    .admin-sidebar button.active i, .admin-sidebar button:hover i { color: #111; }
+    .admin-main {
+      flex: 1;
+      padding: 40px 40px 40px 60px;
+      background: #fff;
+      min-height: 100vh;
+    }
+    .section-title { font-size: 2rem; margin-bottom: 20px; }
+    .dashboard-cards { display: flex; gap: 30px; margin-bottom: 30px; }
+    .dashboard-card {
+      background: #ffd600;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #0001;
+      padding: 24px 32px;
+      min-width: 180px;
+      text-align: center;
+      font-size: 1.2rem;
+      color: #111;
+      font-weight: bold;
+      transition: box-shadow 0.2s;
+    }
+    .dashboard-card b {
+      color: #111;
+    }
+    .product-list {
+      margin-top: 40px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      background: none;
+      justify-content: flex-start;
+    }
+    .product-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 4px 16px #0002;
+      padding: 18px 24px;
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 18px;
+      min-width: 320px;
+      max-width: 400px;
+      min-height: 120px;
+      transition: box-shadow 0.2s;
+    }
+    .product-card:hover {
+      box-shadow: 0 8px 24px #0003;
+    }
+    .product-card img {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid #eee;
+      background: #fafafa;
+    }
+    .product-info { flex: 1; }
+    .product-info h4 { margin: 0 0 6px 0; font-size: 1.1rem; }
+    .product-info p { margin: 0; color: #444; font-size: 1rem; }
+    #addProductForm {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: flex-start;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px #0001;
+      padding: 24px 24px 18px 24px;
+      margin-bottom: 18px;
+      max-width: 600px;
+    }
+    #addProductForm input, #addProductForm textarea {
+      width: 100%;
+      min-width: 160px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    #addProductForm textarea {
+      min-width: 220px;
+      min-height: 48px;
+      resize: vertical;
+    }
+    #addProductForm button {
+      background: #ffd600;
+      color: #111;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      cursor: pointer;
+      font-size: 18px;
+      margin-top: 8px;
+      transition: background 0.2s;
+      width: 100%;
+    }
+    #addProductForm button:hover {
+      background: #f1c40f;
+    }
+    .hidden { display: none; }
+    textarea { padding:10px;border-radius:8px;border:1px solid #ccc;font-size:16px; }
+    /* Admin Security styling like login */
+    #section-security {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 60vh;
+    }
+    #section-security.active {
+      display: flex;
+    }
+    #adminPassForm {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px #0001;
+      padding: 32px 32px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 350px;
+      margin-top: 18px;
+    }
+    #adminPassForm input {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    #adminPassForm button {
+      background: #ffd600;
+      color: #111;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      font-size: 18px;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    #adminPassForm button:hover {
+      background: #f1c40f;
+    }
+    #adminPassMsg { text-align: center; font-size: 16px; }
+    #orderTable thead tr, #userTable thead tr, #inventoryTable thead tr {
+      background: #ffd600 !important;
+    }
+    #orderTable th, #userTable th, #inventoryTable th {
+      background: #ffd600 !important;
+      color: #111;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-dashboard">
+    <nav class="admin-sidebar">
+      <button class="active" onclick="showSection('dashboard')"><i class="fas fa-chart-line"></i> Dashboard</button>
+      <button onclick="showSection('products')"><i class="fas fa-box"></i> Product Management</button>
+      <button onclick="showSection('orders')"><i class="fas fa-shopping-bag"></i> Order Management</button>
+      <button onclick="showSection('users')"><i class="fas fa-users"></i> User Management</button>
+      <button onclick="showSection('inventory')"><i class="fas fa-warehouse"></i> Inventory</button>
+      <button onclick="showSection('promotions')"><i class="fas fa-tags"></i> Promotions</button>
+      <button onclick="showSection('reviews')"><i class="fas fa-star"></i> Reviews</button>
+      <button onclick="showSection('security')"><i class="fas fa-lock"></i> Security</button>
+      <button onclick="showSection('notifications')"><i class="fas fa-bell"></i> Notifications</button>
+      <button onclick="showSection('content')"><i class="fas fa-edit"></i> Content Mgmt</button>
+    </nav>
+    <main class="admin-main">
+      <section id="section-dashboard">
+        <div class="section-title">Admin Dashboard</div>
+        <div class="dashboard-cards">
+          <div class="dashboard-card"><b id="stat-products">0</b><br>Products</div>
+          <div class="dashboard-card"><b id="stat-orders">0</b><br>Orders</div>
+          <div class="dashboard-card"><b id="stat-users">0</b><br>Users</div>
+          <div class="dashboard-card"><b id="stat-sales">₹0</b><br>Total Sales</div>
+        </div>
+        <div style="margin-bottom:30px;">
+          <h3 style="margin-bottom:10px;">Recent Activities</h3>
+          <ul id="recent-activities" style="background:#fffde7;padding:18px 24px;border-radius:10px;list-style:none;font-size:16px;"></ul>
+        </div>
+        <div>
+          <h3 style="margin-bottom:10px;">Analytics</h3>
+          <div id="analytics" style="background:#fffde7;padding:18px 24px;border-radius:10px;font-size:16px;"></div>
+        </div>
+      </section>
+      <section id="section-products" class="hidden">
+        <div class="section-title">Product Management</div>
+        <form id="addProductForm">
+          <input type="text" id="productName" placeholder="Product Name" required />
+          <input type="text" id="productCategory" placeholder="Category (e.g. fragrance, gifting, skincare)" required />
+          <input type="number" id="productPrice" placeholder="Price (₹)" required min="1" />
+          <input type="file" id="productImage" accept="image/*" required />
+          <textarea id="productDesc" placeholder="Product Description" rows="3"></textarea>
+          <button type="submit">Add Product</button>
+        </form>
+        <div class="product-list" id="productList"></div>
+      </section>
+      <section id="section-orders" class="hidden">
+        <div class="section-title">Order Management</div>
+        <table id="orderTable" style="width:100%;border-collapse:collapse;margin-top:20px;">
+          <thead>
+            <tr style="background:#fffde7;">
+              <th style="padding:8px;border:1px solid #eee;">Order ID</th>
+              <th style="padding:8px;border:1px solid #eee;">User</th>
+              <th style="padding:8px;border:1px solid #eee;">Total</th>
+              <th style="padding:8px;border:1px solid #eee;">Status</th>
+              <th style="padding:8px;border:1px solid #eee;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody">
+            <tr><td colspan="5" style="text-align:center;color:#888;">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="section-users" class="hidden">
+        <div class="section-title">User Management</div>
+        <table id="userTable" style="width:100%;border-collapse:collapse;margin-top:20px;">
+          <thead>
+            <tr style="background:#fffde7;">
+              <th style="padding:8px;border:1px solid #eee;">Email</th>
+              <th style="padding:8px;border:1px solid #eee;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody">
+            <tr><td colspan="2" style="text-align:center;color:#888;">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="section-inventory" class="hidden">
+        <div class="section-title">Inventory Management</div>
+        <table id="inventoryTable" style="width:100%;border-collapse:collapse;margin-top:20px;">
+          <thead>
+            <tr style="background:#fffde7;">
+              <th style="padding:8px;border:1px solid #eee;">Product</th>
+              <th style="padding:8px;border:1px solid #eee;">Category</th>
+              <th style="padding:8px;border:1px solid #eee;">Stock</th>
+              <th style="padding:8px;border:1px solid #eee;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTableBody">
+            <tr><td colspan="4" style="text-align:center;color:#888;">Loading inventory...</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="section-promotions" class="hidden">
+        <div class="section-title">Promotions & Discounts</div>
+        <form id="promoForm" style="max-width:400px;margin-bottom:20px;">
+          <input type="text" id="promoCode" placeholder="Promo code" required style="margin-bottom:8px;width:100%;" />
+          <input type="number" id="promoDiscount" placeholder="Discount %" min="1" max="100" required style="margin-bottom:8px;width:100%;" />
+          <button type="submit">Add Promotion</button>
+        </form>
+        <ul id="promoList" style="background:#fffde7;padding:18px 24px;border-radius:10px;list-style:none;font-size:16px;"></ul>
+      </section>
+      <section id="section-reviews" class="hidden">
+        <div class="section-title">Review Moderation</div>
+        <ul id="reviewList" style="background:#fffde7;padding:18px 24px;border-radius:10px;list-style:none;font-size:16px;"></ul>
+      </section>
+      <section id="section-security" class="hidden">
+        <div class="section-title">Admin Security</div>
+        <div id="adminPassForm" style="max-width:400px;">
+          <input type="password" id="adminOldPass" placeholder="Current Admin Password" required style="margin-bottom:8px;width:100%;" />
+          <input type="password" id="adminNewPass" placeholder="New Admin Password" required style="margin-bottom:8px;width:100%;" />
+          <button type="submit">Change Password</button>
+        </div>
+        <div id="adminPassMsg" style="margin-top:10px;"></div>
+      </section>
+      <section id="section-notifications" class="hidden">
+        <div class="section-title">Notifications</div>
+        <ul id="notificationPanel" style="background:#fffde7;padding:18px 24px;border-radius:10px;list-style:none;font-size:16px;"></ul>
+      </section>
+      <section id="section-content" class="hidden">
+        <div class="section-title">Content Management</div>
+        <form id="contentForm" style="max-width:500px;margin-bottom:30px;">
+          <label>Homepage Banner Text</label>
+          <input type="text" id="bannerText" placeholder="Enter banner text" style="width:100%;margin-bottom:12px;" />
+          <label>Featured Product Name</label>
+          <input type="text" id="featuredProduct" placeholder="Enter featured product name" style="width:100%;margin-bottom:12px;" />
+          <button type="submit">Save Content</button>
+        </form>
+        <div id="contentPreview" style="background:#fffde7;padding:18px 24px;border-radius:10px;font-size:16px;"></div>
+      </section>
+    </main>
+  </div>
+  <script>
+    // Sidebar navigation logic (override to use .active for section)
+    function showSection(section) {
+      document.querySelectorAll('.admin-sidebar button').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.admin-sidebar button').forEach(btn => {
+        if (btn.textContent.toLowerCase().includes(section.replace('section-',''))) btn.classList.add('active');
+      });
+      document.querySelectorAll('.admin-main section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.admin-main section').forEach(sec => sec.classList.add('hidden'));
+      const sec = document.getElementById('section-' + section);
+      sec.classList.remove('hidden');
+      sec.classList.add('active');
+      // Save last section
+      localStorage.setItem('adminLastSection', section);
+    }
+    // Restore last section on load
+    window.onload = function() {
+      const last = localStorage.getItem('adminLastSection') || 'dashboard';
+      showSection(last);
+    };
+
+    // Product Management (existing logic)
+    function getProducts() {
+      return JSON.parse(localStorage.getItem('adminProducts') || '[]');
+    }
+    function saveProducts(products) {
+      localStorage.setItem('adminProducts', JSON.stringify(products));
+    }
+    function renderProducts() {
+      const products = getProducts();
+      const list = document.getElementById('productList');
+      document.getElementById('stat-products').textContent = products.length;
+      if (products.length === 0) {
+        list.innerHTML = '<p style="text-align:center;color:#888;">No products added yet.</p>';
+        return;
+      }
+      list.innerHTML = '';
+      products.forEach(prod => {
+        const div = document.createElement('div');
+        div.className = 'product-card';
+        div.innerHTML = `
+          <img src="${prod.image}" alt="${prod.name}" />
+          <div class="product-info">
+            <h4>${prod.name} <span style='font-size:15px;color:#888;'>(${prod.category})</span></h4>
+            <p>₹${prod.price}</p>
+            <p>${prod.desc || ''}</p>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+    document.getElementById('addProductForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('productName').value.trim();
+      const price = parseInt(document.getElementById('productPrice').value);
+      const category = document.getElementById('productCategory').value.trim();
+      const desc = document.getElementById('productDesc').value.trim();
+      const imgInput = document.getElementById('productImage');
+      const file = imgInput.files[0];
+      if (!file) return alert('Please select an image.');
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const imageData = ev.target.result;
+        const products = getProducts();
+        products.push({ name, price, category, desc, image: imageData });
+        saveProducts(products);
+        renderProducts();
+        document.getElementById('addProductForm').reset();
+      };
+      reader.readAsDataURL(file);
+    });
+    renderProducts();
+    // Demo stats for dashboard
+    document.getElementById('stat-orders').textContent = (JSON.parse(localStorage.getItem('orders')||'[]')).length;
+    document.getElementById('stat-users').textContent = (JSON.parse(localStorage.getItem('users')||'[]')).length;
+    document.getElementById('stat-sales').textContent = '₹' + ((JSON.parse(localStorage.getItem('orders')||'[]')).reduce((sum,o)=>sum+(o.total||0),0));
+    
+    // User Management: Fetch and display users
+    async function loadUsers() {
+      const tbody = document.getElementById('userTableBody');
+      tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;color:#888;">Loading users...</td></tr>';
+      try {
+        const res = await fetch('http://localhost:5000/users');
+        const users = await res.json();
+        if (!Array.isArray(users) || users.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;color:#888;">No users found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = '';
+        users.forEach(user => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style='padding:8px;border:1px solid #eee;'>${user.email}</td>
+            <td style='padding:8px;border:1px solid #eee;'><button style='padding:4px 12px;border-radius:6px;background:#ffd600;border:none;cursor:pointer;'>Block</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;color:red;">Failed to load users.</td></tr>';
+      }
+    }
+    // Load users when User Management section is shown
+    const userBtn = Array.from(document.querySelectorAll('.admin-sidebar button')).find(btn => btn.textContent.toLowerCase().includes('user'));
+    userBtn.addEventListener('click', loadUsers);
+
+    // Order Management: Fetch and display orders (demo from localStorage)
+    function loadOrders() {
+      const tbody = document.getElementById('orderTableBody');
+      let orders = JSON.parse(localStorage.getItem('orders')||'[]');
+      if (!Array.isArray(orders) || orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">No orders found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      orders.forEach((order, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style='padding:8px;border:1px solid #eee;'>${order.id || idx+1}</td>
+          <td style='padding:8px;border:1px solid #eee;'>${order.user || 'N/A'}</td>
+          <td style='padding:8px;border:1px solid #eee;'>₹${order.total || 0}</td>
+          <td style='padding:8px;border:1px solid #eee;'>
+            <select onchange="updateOrderStatus(${idx}, this.value)" style='padding:4px 8px;border-radius:6px;'>
+              <option value="pending" ${order.status==='pending'?'selected':''}>Pending</option>
+              <option value="shipped" ${order.status==='shipped'?'selected':''}>Shipped</option>
+              <option value="delivered" ${order.status==='delivered'?'selected':''}>Delivered</option>
+              <option value="cancelled" ${order.status==='cancelled'?'selected':''}>Cancelled</option>
+            </select>
+          </td>
+          <td style='padding:8px;border:1px solid #eee;'><button onclick="deleteOrder(${idx})" style='padding:4px 12px;border-radius:6px;background:#ffd600;border:none;cursor:pointer;'>Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    function updateOrderStatus(idx, status) {
+      let orders = JSON.parse(localStorage.getItem('orders')||'[]');
+      if (orders[idx]) {
+        orders[idx].status = status;
+        localStorage.setItem('orders', JSON.stringify(orders));
+        loadOrders();
+      }
+    }
+    function deleteOrder(idx) {
+      let orders = JSON.parse(localStorage.getItem('orders')||'[]');
+      if (orders[idx]) {
+        if (confirm('Delete this order?')) {
+          orders.splice(idx, 1);
+          localStorage.setItem('orders', JSON.stringify(orders));
+          loadOrders();
+        }
+      }
+    }
+    // Load orders when Order Management section is shown
+    const orderBtn = Array.from(document.querySelectorAll('.admin-sidebar button')).find(btn => btn.textContent.toLowerCase().includes('order'));
+    orderBtn.addEventListener('click', loadOrders);
+
+    // Inventory Management: Show/edit product stock (demo from localStorage)
+    function loadInventory() {
+      const tbody = document.getElementById('inventoryTableBody');
+      let products = JSON.parse(localStorage.getItem('adminProducts')||'[]');
+      if (!Array.isArray(products) || products.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#888;">No products found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      products.forEach((prod, idx) => {
+        if (prod.stock === undefined) prod.stock = 10; // default stock
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style='padding:8px;border:1px solid #eee;'>${prod.name}</td>
+          <td style='padding:8px;border:1px solid #eee;'>${prod.category}</td>
+          <td style='padding:8px;border:1px solid #eee;'><input type='number' min='0' value='${prod.stock}' style='width:60px;' onchange='updateStock(${idx}, this.value)' /></td>
+          <td style='padding:8px;border:1px solid #eee;'><button onclick='updateStock(${idx}, prompt("Enter new stock:", ${prod.stock}))' style='padding:4px 12px;border-radius:6px;background:#ffd600;border:none;cursor:pointer;'>Update</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    function updateStock(idx, value) {
+      let products = JSON.parse(localStorage.getItem('adminProducts')||'[]');
+      if (products[idx]) {
+        products[idx].stock = Math.max(0, parseInt(value)||0);
+        localStorage.setItem('adminProducts', JSON.stringify(products));
+        loadInventory();
+      }
+    }
+    // Load inventory when Inventory section is shown
+    const inventoryBtn = Array.from(document.querySelectorAll('.admin-sidebar button')).find(btn => btn.textContent.toLowerCase().includes('inventory'));
+    inventoryBtn.addEventListener('click', loadInventory);
+
+    // Promotions: Add/view promo codes (localStorage demo)
+    function loadPromos() {
+      const promoList = document.getElementById('promoList');
+      let promos = JSON.parse(localStorage.getItem('promos')||'[]');
+      if (!Array.isArray(promos) || promos.length === 0) {
+        promoList.innerHTML = '<li style="color:#888;">No promotions found.</li>';
+        return;
+      }
+      promoList.innerHTML = '';
+      promos.forEach((promo, idx) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<b>${promo.code}</b> - ${promo.discount}% <button onclick='deletePromo(${idx})' style='margin-left:20px;padding:2px 10px;border-radius:6px;background:#ffd600;border:none;cursor:pointer;'>Delete</button>`;
+        promoList.appendChild(li);
+      });
+    }
+    document.getElementById('promoForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      let promos = JSON.parse(localStorage.getItem('promos')||'[]');
+      promos.push({ code: document.getElementById('promoCode').value, discount: parseInt(document.getElementById('promoDiscount').value) });
+      localStorage.setItem('promos', JSON.stringify(promos));
+      loadPromos();
+      this.reset();
+    });
+    function deletePromo(idx) {
+      let promos = JSON.parse(localStorage.getItem('promos')||'[]');
+      promos.splice(idx, 1);
+      localStorage.setItem('promos', JSON.stringify(promos));
+      loadPromos();
+    }
+    const promoBtn = Array.from(document.querySelectorAll('.admin-sidebar button')).find(btn => btn.textContent.toLowerCase().includes('promotion'));
+    promoBtn.addEventListener('click', loadPromos);
+
+    // Reviews: Moderate/delete (localStorage demo)
+    function loadReviews() {
+      const reviewList = document.getElementById('reviewList');
+      let reviews = JSON.parse(localStorage.getItem('reviews')||'[]');
+      if (!Array.isArray(reviews) || reviews.length === 0) {
+        reviewList.innerHTML = '<li style="color:#888;">No reviews found.</li>';
+        return;
+      }
+      reviewList.innerHTML = '';
+      reviews.forEach((rev, idx) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<b>${rev.product}</b>: ${rev.text} <span style='color:#888;'>by ${rev.user}</span> <button onclick='deleteReview(${idx})' style='margin-left:20px;padding:2px 10px;border-radius:6px;background:#ffd600;border:none;cursor:pointer;'>Delete</button>`;
+        reviewList.appendChild(li);
+      });
+    }
+    function deleteReview(idx) {
+      let reviews = JSON.parse(localStorage.getItem('reviews')||'[]');
+      reviews.splice(idx, 1);
+      localStorage.setItem('reviews', JSON.stringify(reviews));
+      loadReviews();
+    }
+    const reviewBtn = Array.from(document.querySelectorAll('.admin-sidebar button')).find(btn => btn.textContent.toLowerCase().includes('review'));
+    reviewBtn.addEventListener('click', loadReviews);
+
+    // Security: Change admin password (localStorage demo)
+    document.getElementById('adminPassForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const oldPass = document.getElementById('adminOldPass').value;
+      const newPass = document.getElementById('adminNewPass').value;
+      const stored = localStorage.getItem('adminPassword') || '10355';
+      if (oldPass !== stored) {
+        document.getElementById('adminPassMsg').innerHTML = '<span style="color:red;">Incorrect current password.</span>';
+      } else {
+        localStorage.setItem('adminPassword', newPass);
+        document.getElementById('adminPassMsg').innerHTML = '<span style="color:green;">Password changed successfully!</span>';
+        this.reset();
+      }
+    });
+
+    // Notifications: Show demo alerts (localStorage demo)
+    function loadNotifications() {
+      const panel = document.getElementById('notificationPanel');
+      let notifs = JSON.parse(localStorage.getItem('notifications')||'[]');
+      if (!Array.isArray(notifs) || notifs.length === 0) {
+        panel.innerHTML = '<li style="color:#888;">No notifications.</li>';
+        return;
+      }
+      panel.innerHTML = '';
+      notifs.slice(-10).reverse().forEach(n => {
+        const li = document.createElement('li');
+        li.innerHTML = `<b>${n.title}</b>: ${n.text} <span style='color:#888;'>${n.time||''}</span>`;
+        panel.appendChild(li);
+      });
+    }
+    const notifBtn = Array.from(document.querySelectorAll('.admin-sidebar button')).find(btn => btn.textContent.toLowerCase().includes('notification'));
+    notifBtn.addEventListener('click', loadNotifications);
+
+    // Content Management: Edit homepage banner and featured product (demo)
+    function loadContent() {
+      document.getElementById('bannerText').value = localStorage.getItem('bannerText')||'';
+      document.getElementById('featuredProduct').value = localStorage.getItem('featuredProduct')||'';
+      updateContentPreview();
+    }
+    function updateContentPreview() {
+      const banner = document.getElementById('bannerText').value;
+      const featured = document.getElementById('featuredProduct').value;
+      document.getElementById('contentPreview').innerHTML = `<b>Banner:</b> ${banner||'<i>None</i>'}<br><b>Featured Product:</b> ${featured||'<i>None</i>'}`;
+    }
+    document.getElementById('contentForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      localStorage.setItem('bannerText', document.getElementById('bannerText').value);
+      localStorage.setItem('featuredProduct', document.getElementById('featuredProduct').value);
+      updateContentPreview();
+      alert('Content updated!');
+    });
+    document.getElementById('bannerText').addEventListener('input', updateContentPreview);
+    document.getElementById('featuredProduct').addEventListener('input', updateContentPreview);
+    // Load content when Content Mgmt section is shown
+    const contentBtn = Array.from(document.querySelectorAll('.admin-sidebar button')).find(btn => btn.textContent.toLowerCase().includes('content'));
+    contentBtn.addEventListener('click', loadContent);
+
+    // Dashboard: Recent Activities & Analytics
+    function updateDashboardAnalytics() {
+      // Recent Activities: show last 5 user signups and product adds
+      let activities = [];
+      // Demo: get users from localStorage (simulate signups)
+      let users = JSON.parse(localStorage.getItem('users')||'[]');
+      users.slice(-5).reverse().forEach(u => activities.push(`User signed up: <b>${u.email}</b>`));
+      // Demo: get products from localStorage (simulate admin adds)
+      let products = JSON.parse(localStorage.getItem('adminProducts')||'[]');
+      products.slice(-5).reverse().forEach(p => activities.push(`Product added: <b>${p.name}</b>`));
+      if (activities.length === 0) activities.push('No recent activity.');
+      document.getElementById('recent-activities').innerHTML = activities.map(a=>`<li style='margin-bottom:8px;'>${a}</li>`).join('');
+      // Analytics: show counts and last added
+      let analytics = [];
+      analytics.push(`Total users: <b>${users.length}</b>`);
+      analytics.push(`Total products: <b>${products.length}</b>`);
+      if (users.length) analytics.push(`Last user: <b>${users[users.length-1].email}</b>`);
+      if (products.length) analytics.push(`Last product: <b>${products[products.length-1].name}</b>`);
+      document.getElementById('analytics').innerHTML = analytics.join('<br>');
+    }
+    // Update dashboard on load and when switching to dashboard
+    updateDashboardAnalytics();
+    const dashBtn = Array.from(document.querySelectorAll('.admin-sidebar button')).find(btn => btn.textContent.toLowerCase().includes('dashboard'));
+    dashBtn.addEventListener('click', updateDashboardAnalytics);
+  </script>
+</body>
+</html>
